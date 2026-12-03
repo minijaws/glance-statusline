@@ -1,0 +1,9 @@
+{
+  "name": "glance-statusline",
+  "version": "1.0.0",
+  "description": "Status line and subagent rows for Claude Code: model and effort, dir:branch with git markers, context use, prompt cache expiry, rate-limit windows and cost",
+  "author": { "name": "Josh Gowing" },
+  "license": "MIT",
+  "repository": "https://github.com/minijaws/glance-statusline",
+  "types": "./types/index.d.ts"
+}

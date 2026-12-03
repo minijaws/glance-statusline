@@ -1,0 +1,13 @@
+{
+  "name": "glance-statusline",
+  "owner": {
+    "name": "Josh Gowing"
+  },
+  "plugins": [
+    {
+      "name": "glance-statusline",
+      "source": "./"
+    }
+  ],
+  "description": "Status line and subagent rows for Claude Code"
+}
