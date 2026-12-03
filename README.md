@@ -36,6 +36,18 @@ Opus 5.5h | my-project:main* | ⧉ 50k/200k (25%) | ⧗ 22:05 | 2h14m 31% · 3d 
 | Rate-limit windows, labelled with time to reset | 5-hour and 7-day windows; omitted when not reported |
 | Session cost | API-equivalent estimate |
 
+## Options
+
+Set at install, or later as rows under the plugin in `/config`. A change applies
+right away.
+
+| Option | Default | |
+|---|---|---|
+| Show model / git branch / context / cache expiry / rate limits / cost | on | Turn each status line segment on or off. The directory always shows |
+| Layout | `one-line` | `two-lines` puts model and `dir:branch` on the first row and the gauges on the second |
+| Yellow at % / Red at % | 60 / 80 | Colour thresholds for the context and rate-limit gauges, in the status line and the subagent rows |
+| Custom subagent rows | on | Off leaves Claude Code's default agent rows |
+
 ## Subagent rows
 
 Each agent in the list below the prompt shows its **own** context, not the main
@@ -58,7 +70,7 @@ The plugin is one hooks module, `hooks/register.ts`. To run a local checkout:
 claude --plugin-dir /path/to/glance-statusline
 ```
 
-`claude plugin validate .` checks it; once Claude Code has loaded the plugin it
+`claude plugin validate .` checks it and `claude plugin test .` runs `tests/`; once Claude Code has loaded the plugin it
 writes the API types to `.claude-plugin/types/`, and `npx tsc -p .` type-checks
 against them.
 

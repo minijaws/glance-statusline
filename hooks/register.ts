@@ -25,8 +25,14 @@ const fmt = (n: number): string => { // k/M, one decimal only when needed
   return (Number.isInteger(t) ? String(t) : t.toFixed(1)) + u
 }
 
-// green < 60% <= yellow < 80% <= red
-const pressure = (p: number): string => (p >= 80 ? '\u001b[31m' : p >= 60 ? '\u001b[33m' : '\u001b[32m')
+const RED = '\u001b[31m'
+const YELLOW = '\u001b[33m'
+const GREEN = '\u001b[32m'
+
+// green < warn% <= yellow < alert% <= red; set from the plugin's options
+let warnAt = 60
+let alertAt = 80
+const pressure = (p: number): string => (p >= alertAt ? RED : p >= warnAt ? YELLOW : GREEN)
 
 const effortTag = (e: string | number | undefined): string =>
   e === undefined ? '' : typeof e === 'number' ? fmt(e) : EFFORT[e] ?? e
@@ -81,7 +87,17 @@ const branchSuffix = (out: string): string => {
 
 let cacheTimers: { cancel(): void }[] = []
 
-export const register: Register = on => {
+export const register: Register = (on, options) => {
+  const opt = (key: string): boolean => options[key] !== false
+  const show = {
+    model: opt('show_model'), branch: opt('show_branch'), context: opt('show_context'),
+    cache: opt('show_cache'), limits: opt('show_rate_limits'), cost: opt('show_cost'),
+    subagentRows: opt('subagent_rows'),
+  }
+  const twoLines = options.layout === 'two-lines'
+  warnAt = typeof options.warn_percent === 'number' ? options.warn_percent : 60
+  alertAt = typeof options.alert_percent === 'number' ? options.alert_percent : 80
+
   // --- keeping the line current ---
 
   on('turn.start', async ($, e, next) => {
@@ -141,7 +157,7 @@ export const register: Register = on => {
     // -uno skips the untracked scan, --no-optional-locks keeps off the index lock
     const dir = cwd.split('/').filter(Boolean).pop() ?? cwd
     let branch = ''
-    const remote = await $.process.run(['git', '-C', cwd, 'remote']).catch(() => undefined)
+    const remote = show.branch ? await $.process.run(['git', '-C', cwd, 'remote']).catch(() => undefined) : undefined
     if (remote?.exitCode === 0 && remote.stdout.trim()) {
       const st = await $.process
         .run(['git', '-C', cwd, '--no-optional-locks', 'status', '--porcelain=v2', '--branch', '-uno'])
@@ -158,8 +174,8 @@ export const register: Register = on => {
     const pc = usage.promptCache
     if (pc?.expiresAt !== undefined) {
       const left = pc.isWarm ? pc.expiresAt - now : 0
-      const v = left <= 0 ? `${pressure(100)}cold`
-        : `${pressure(left <= 300_000 ? 60 : 0)}${hhmm(pc.expiresAt)}`
+      const v = left <= 0 ? `${RED}cold`
+        : `${left <= 300_000 ? YELLOW : GREEN}${hhmm(pc.expiresAt)}`
       cache = ` ${DIM}|${R} ${DIM}⧗${R} ${v}${R}`
     }
 
@@ -177,13 +193,18 @@ export const register: Register = on => {
     // session cost (API-equivalent estimate)
     const cost = usage.cost ? ` ${DIM}|${R} ${DIM}$${usage.cost.usd.toFixed(2)}${R}` : ''
 
-    const text = `${model} ${DIM}|${R} ${dir}${branch} ${DIM}|${R} ${ctx}${cache}${rl}${cost}`
+    // each gauge segment opens with its own " | " separator; strip it off the first on a row
+    const sep = ` ${DIM}|${R} `
+    const head = [show.model ? model : '', dir + (show.branch ? branch : '')].filter(Boolean).join(sep)
+    const gauges = [show.context ? sep + ctx : '', show.cache ? cache : '', show.limits ? rl : '', show.cost ? cost : ''].join('')
+    const text = twoLines ? `${head}\n${gauges.slice(sep.length)}` : head + gauges
     return next({ ...e, props: { ...e.props, text } })
   })
 
   // --- subagent rows: each agent's own model, context and elapsed time ---
 
   on('ui.render', { component: 'AgentRow' }, async ($, e, next) => {
+    if (!show.subagentRows) return next(e)
     const a = e.props
     const now = await $.clock.now()
 

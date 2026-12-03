@@ -1,9 +1,81 @@
 {
   "name": "glance-statusline",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Status line and subagent rows for Claude Code: model and effort, dir:branch with git markers, context use, prompt cache expiry, rate-limit windows and cost",
-  "author": { "name": "Josh Gowing" },
+  "author": {
+    "name": "Josh Gowing"
+  },
   "license": "MIT",
   "repository": "https://github.com/minijaws/glance-statusline",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "show_model": {
+      "type": "boolean",
+      "title": "Show model",
+      "description": "Model name and effort letter, e.g. Opus 5.5h",
+      "default": true
+    },
+    "show_branch": {
+      "type": "boolean",
+      "title": "Show git branch",
+      "description": "Branch and dirty/ahead/behind markers after the directory (repos with a remote only)",
+      "default": true
+    },
+    "show_context": {
+      "type": "boolean",
+      "title": "Show context",
+      "description": "Context used / window (percent), coloured by how full it is",
+      "default": true
+    },
+    "show_cache": {
+      "type": "boolean",
+      "title": "Show cache expiry",
+      "description": "⧗ time the prompt cache goes cold",
+      "default": true
+    },
+    "show_rate_limits": {
+      "type": "boolean",
+      "title": "Show rate limits",
+      "description": "5-hour and 7-day usage, each labelled with its time to reset",
+      "default": true
+    },
+    "show_cost": {
+      "type": "boolean",
+      "title": "Show cost",
+      "description": "Session cost (API-equivalent estimate)",
+      "default": true
+    },
+    "layout": {
+      "type": "string",
+      "title": "Layout",
+      "description": "one-line: everything on one row; two-lines: model and dir:branch, then the gauges",
+      "options": [
+        "one-line",
+        "two-lines"
+      ],
+      "default": "one-line"
+    },
+    "warn_percent": {
+      "type": "number",
+      "title": "Yellow at %",
+      "description": "Context and rate-limit gauges turn yellow at this percent",
+      "default": 60,
+      "min": 1,
+      "max": 100
+    },
+    "alert_percent": {
+      "type": "number",
+      "title": "Red at %",
+      "description": "Context and rate-limit gauges turn red at this percent",
+      "default": 80,
+      "min": 1,
+      "max": 100
+    },
+    "subagent_rows": {
+      "type": "boolean",
+      "title": "Custom subagent rows",
+      "description": "Show each subagent's own model, context and elapsed time in the agent list; off keeps Claude Code's default rows",
+      "default": true
+    }
+  }
 }
